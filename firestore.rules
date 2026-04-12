@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: projects
+    // Document ID: master_finance
+    // Fields:
+    //   - countries: array of objects (Country)
+    //   - accounts: array of objects (Account)
+    //   - videoCount: map
+    //   - videoGoal: map
+    //   - publishGoal: number
+    //   - accountVideos: map
+    //   - quarterly: array of objects (QuarterlyPayment)
+    //   - inspirationLinks: array of objects (InspirationLink)
+    //   - accessCredentials: array of objects (AccessCredential)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email == "fabiogoncalvs01@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    function isValidMasterFinance(data) {
+      return data.keys().hasAll(['countries', 'accounts', 'videoCount', 'videoGoal', 'publishGoal', 'accountVideos', 'quarterly', 'inspirationLinks', 'accessCredentials']) &&
+             data.countries is list &&
+             data.accounts is list &&
+             data.videoCount is map &&
+             data.videoGoal is map &&
+             data.publishGoal is number &&
+             data.accountVideos is map &&
+             data.quarterly is list &&
+             data.inspirationLinks is list &&
+             data.accessCredentials is list;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /projects/master_finance {
+      // Apenas o administrador pode ler e modificar o estado global
+      allow read, create, update: if isAdmin() && (request.method == 'get' || isValidMasterFinance(request.resource.data));
+      
+      // Deletar não é permitido via app por segurança
+      allow delete: if false;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

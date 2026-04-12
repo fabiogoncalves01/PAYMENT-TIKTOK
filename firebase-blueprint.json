@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "Country": {
+      "title": "Country",
+      "description": "Configuração de país e RPM",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "rpm": { "type": "number" }
+      },
+      "required": ["id", "name", "rpm"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "Conta de artista e visualizações",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "views": { "type": "object" },
+        "fullEmail": { "type": "string" },
+        "category": { "type": "string" },
+        "musicApproved": { "type": "boolean" },
+        "usedToday": { "type": "boolean" }
+      },
+      "required": ["id", "name", "views"]
+    },
+    "InspirationLink": {
+      "title": "InspirationLink",
+      "description": "Link de inspiração do TikTok",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "url": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "copied"] },
+        "ts": { "type": "string" }
+      },
+      "required": ["id", "url", "status", "ts"]
+    },
+    "AccessCredential": {
+      "title": "AccessCredential",
+      "description": "Credenciais de acesso",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "password": { "type": "string" },
+        "category": { "type": "string" },
+        "musicApproved": { "type": "boolean" },
+        "usedToday": { "type": "boolean" }
+      },
+      "required": ["id", "email", "category", "musicApproved", "usedToday"]
+    },
+    "QuarterlyPayment": {
+      "title": "QuarterlyPayment",
+      "description": "Pagamento trimestral",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "trimestre": { "type": "string" },
+        "valor": { "type": "number" },
+        "pago": { "type": "boolean" }
+      },
+      "required": ["id", "trimestre", "valor", "pago"]
+    },
+    "MasterFinance": {
+      "title": "MasterFinance",
+      "description": "Estado global da plataforma",
+      "type": "object",
+      "properties": {
+        "countries": { "type": "array", "items": { "$ref": "Country" } },
+        "accounts": { "type": "array", "items": { "$ref": "Account" } },
+        "videoCount": { "type": "object" },
+        "videoGoal": { "type": "object" },
+        "publishGoal": { "type": "number" },
+        "accountVideos": { "type": "object" },
+        "quarterly": { "type": "array", "items": { "$ref": "QuarterlyPayment" } },
+        "inspirationLinks": { "type": "array", "items": { "$ref": "InspirationLink" } },
+        "accessCredentials": { "type": "array", "items": { "$ref": "AccessCredential" } }
+      }
+    }
+  },
+  "firestore": {
+    "/projects/master_finance": {
+      "schema": "MasterFinance",
+      "description": "Documento único que armazena todo o estado da plataforma corporativa."
+    }
+  }
+}
